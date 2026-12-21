@@ -1,66 +1,1512 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en-GB">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Community Group Name — Starter Template</title>
+  <title>Self-Hosting Guide — Community Pages</title>
+  <meta name="description" content="Plain-English self-hosting guide for small charities, local community groups, and grassroots organisations publishing Community Pages on GitHub Pages, Netlify, or Vercel.">
   <style>
+    /* =====================================================================
+       Design Tokens — Elevated from the Community Pages Starter Template
+       ===================================================================== */
     :root {
       --bg: #ffffff;
+      --surface: #f8fafc;
       --text: #1a1a1a;
       --accent: #0f766e;
+      --accent-dark: #115e59;
+      --accent-soft: #f0fdfa;
       --muted: #525252;
+      --border: #e5e7eb;
+      --warn-bg: #fffbeb;
+      --warn-border: #d97706;
+      --warn-text: #78350f;
+      --radius: 8px;
+      --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.06);
+      --max-w: 860px;
     }
+
+    /* =====================================================================
+       Base & Accessibility Reset
+       ===================================================================== */
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    html {
+      scroll-behavior: smooth;
+      font-size: 16px;
+    }
+
     body {
-      font-family: system-ui, -apple-system, sans-serif;
-      line-height: 1.6;
+      margin: 0;
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      line-height: 1.65;
       color: var(--text);
-      background: var(--bg);
-      max-width: 720px;
-      margin: 0 auto;
-      padding: 2rem 1.25rem;
+      background-color: var(--bg);
+      -webkit-font-smoothing: antialiased;
     }
-    header { margin-bottom: 2.5rem; }
-    h1 { line-height: 1.2; margin-bottom: 0.5rem; }
-    .btn {
-      display: inline-block;
-      background: var(--accent);
-      color: #fff;
+
+    /* Skip link for keyboard and screen-reader users */
+    .skip-link {
+      position: absolute;
+      top: -100%;
+      left: 1rem;
+      background: var(--accent-dark);
+      color: #ffffff;
       padding: 0.75rem 1.25rem;
+      border-radius: var(--radius);
       text-decoration: none;
-      border-radius: 6px;
       font-weight: 600;
+      z-index: 1000;
     }
-    footer {
-      margin-top: 3rem;
-      font-size: 0.9rem;
+
+    .skip-link:focus {
+      top: 1rem;
+      outline: 3px solid var(--text);
+      outline-offset: 2px;
+    }
+
+    /* Clear, high-contrast keyboard focus indicator everywhere */
+    a:focus-visible,
+    button:focus-visible,
+    input:focus-visible,
+    summary:focus-visible {
+      outline: 3px solid var(--accent);
+      outline-offset: 2px;
+    }
+
+    .container {
+      width: 100%;
+      max-width: var(--max-w);
+      margin: 0 auto;
+      padding: 0 1.25rem;
+    }
+
+    /* Typography */
+    h1, h2, h3, h4 {
+      line-height: 1.25;
+      color: var(--text);
+      margin-top: 0;
+    }
+
+    h1 {
+      font-size: clamp(1.9rem, 4vw, 2.5rem);
+      letter-spacing: -0.02em;
+      margin-bottom: 0.75rem;
+    }
+
+    h2 {
+      font-size: clamp(1.4rem, 3vw, 1.75rem);
+      padding-bottom: 0.5rem;
+      border-bottom: 2px solid var(--border);
+      margin-bottom: 1.25rem;
+    }
+
+    h3 {
+      font-size: 1.2rem;
+      margin-bottom: 0.6rem;
+    }
+
+    p {
+      margin-top: 0;
+      margin-bottom: 1rem;
+    }
+
+    a {
+      color: var(--accent-dark);
+      text-underline-offset: 3px;
+    }
+
+    a:hover {
+      color: var(--accent);
+    }
+
+    code {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+      font-size: 0.9em;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      padding: 0.12em 0.35em;
+      border-radius: 4px;
+      word-break: break-word;
+    }
+
+    /* =====================================================================
+       Header & Hero
+       ===================================================================== */
+    .site-header {
+      background: linear-gradient(180deg, var(--accent-soft) 0%, var(--bg) 100%);
+      border-bottom: 1px solid var(--border);
+      padding: 2.5rem 0 1.5rem;
+    }
+
+    .badge {
+      display: inline-block;
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: var(--accent-dark);
+      background: #ffffff;
+      border: 1px solid var(--accent);
+      border-radius: 999px;
+      padding: 0.25rem 0.85rem;
+      margin-bottom: 1rem;
+    }
+
+    .lead {
+      font-size: 1.1rem;
       color: var(--muted);
-      border-top: 1px solid #e5e5e5;
+      max-width: 68ch;
+      margin-bottom: 1.5rem;
+    }
+
+    .hero-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.75rem;
+      margin-bottom: 2rem;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.4rem;
+      padding: 0.7rem 1.25rem;
+      border-radius: var(--radius);
+      font-weight: 600;
+      font-size: 0.95rem;
+      text-decoration: none;
+      cursor: pointer;
+      border: 2px solid transparent;
+      transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+    }
+
+    .btn-primary {
+      background: var(--accent);
+      color: #ffffff;
+    }
+
+    .btn-primary:hover {
+      background: var(--accent-dark);
+      color: #ffffff;
+    }
+
+    .btn-outline {
+      background: #ffffff;
+      color: var(--accent-dark);
+      border-color: var(--accent);
+    }
+
+    .btn-outline:hover {
+      background: var(--accent-soft);
+      color: var(--accent-dark);
+    }
+
+    .btn-small {
+      padding: 0.4rem 0.8rem;
+      font-size: 0.85rem;
+    }
+
+    /* Jump navigation bar */
+    .jump-nav {
+      border-top: 1px solid var(--border);
       padding-top: 1rem;
+    }
+
+    .jump-nav-list {
+      list-style: none;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem 1.1rem;
+      padding: 0;
+      margin: 0;
+      font-size: 0.9rem;
+    }
+
+    .jump-nav-list a {
+      text-decoration: none;
+      font-weight: 500;
+      color: var(--text);
+      padding: 0.2rem 0;
+      border-bottom: 2px solid transparent;
+    }
+
+    .jump-nav-list a:hover {
+      color: var(--accent-dark);
+      border-bottom-color: var(--accent);
+    }
+
+    /* =====================================================================
+       Main Content Sections
+       ===================================================================== */
+    main {
+      padding: 2rem 0 3rem;
+    }
+
+    section {
+      margin-bottom: 3.5rem;
+      scroll-margin-top: 1.5rem;
+    }
+
+    .section-intro {
+      color: var(--muted);
+      margin-bottom: 1.25rem;
+    }
+
+    /* Callouts */
+    .callout {
+      padding: 1rem 1.25rem;
+      border-radius: var(--radius);
+      border-left: 4px solid var(--accent);
+      background: var(--accent-soft);
+      margin: 1.25rem 0;
+    }
+
+    .callout-warn {
+      background: var(--warn-bg);
+      border-left-color: var(--warn-border);
+      color: var(--warn-text);
+    }
+
+    .callout strong {
+      display: block;
+      margin-bottom: 0.25rem;
+    }
+
+    /* Glossary Grid */
+    .glossary-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 1rem;
+      margin: 1.5rem 0;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 1.15rem;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .card h3 {
+      font-size: 1rem;
+      color: var(--accent-dark);
+      margin-bottom: 0.4rem;
+    }
+
+    .card p {
+      font-size: 0.94rem;
+      color: var(--text);
+      margin-bottom: 0;
+    }
+
+    /* Code blocks with copy button */
+    .code-block-wrap {
+      position: relative;
+      margin: 1.25rem 0;
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      background: #0f172a;
+      color: #f8fafc;
+      overflow: hidden;
+    }
+
+    .code-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 0.5rem 0.9rem;
+      background: #1e293b;
+      border-bottom: 1px solid #334155;
+      font-size: 0.82rem;
+      color: #cbd5e1;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    }
+
+    .copy-btn {
+      background: #334155;
+      color: #ffffff;
+      border: 1px solid #475569;
+      border-radius: 5px;
+      padding: 0.25rem 0.65rem;
+      font-size: 0.8rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .copy-btn:hover {
+      background: var(--accent);
+      border-color: var(--accent);
+    }
+
+    .copy-btn.copied {
+      background: var(--accent-dark);
+      border-color: #5eead4;
+    }
+
+    pre {
+      margin: 0;
+      padding: 1rem;
+      overflow-x: auto;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+      font-size: 0.88rem;
+      line-height: 1.5;
+    }
+
+    pre code {
+      background: transparent;
+      border: none;
+      padding: 0;
+      color: inherit;
+      font-size: inherit;
+      word-break: normal;
+    }
+
+    /* Responsive Tables */
+    .table-wrap {
+      width: 100%;
+      overflow-x: auto;
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      margin: 1.25rem 0;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      min-width: 600px;
+      font-size: 0.93rem;
+    }
+
+    th, td {
+      text-align: left;
+      padding: 0.85rem 1rem;
+      border-bottom: 1px solid var(--border);
+      vertical-align: top;
+    }
+
+    thead th {
+      background: var(--surface);
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    tbody tr:last-child td {
+      border-bottom: none;
+    }
+
+    /* Guide Filter Pills */
+    .filter-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.5rem;
+      margin: 1.5rem 0 0.5rem;
+    }
+
+    .filter-label {
+      font-size: 0.9rem;
+      font-weight: 600;
+      color: var(--muted);
+      margin-right: 0.25rem;
+    }
+
+    .filter-pill {
+      background: var(--surface);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 0.4rem 0.95rem;
+      font-size: 0.88rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .filter-pill:hover {
+      border-color: var(--accent);
+      color: var(--accent-dark);
+    }
+
+    .filter-pill[aria-pressed="true"] {
+      background: var(--accent);
+      color: #ffffff;
+      border-color: var(--accent);
+    }
+
+    /* Hosting Walkthroughs & Step Cards */
+    .host-guide {
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 1.5rem;
+      background: var(--bg);
+      box-shadow: var(--shadow-sm);
+    }
+
+    .host-guide[hidden] {
+      display: none;
+    }
+
+    .host-header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 0.5rem;
+      margin-bottom: 1rem;
+      padding-bottom: 0.75rem;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .host-header h2 {
+      border: none;
+      padding: 0;
+      margin: 0;
+    }
+
+    .host-tag {
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: var(--accent-dark);
+      background: var(--accent-soft);
+      padding: 0.2rem 0.65rem;
+      border-radius: 999px;
+      border: 1px solid var(--accent);
+    }
+
+    .option-box {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 1.25rem;
+      margin: 1.25rem 0;
+    }
+
+    .option-box h3 {
+      margin-bottom: 0.5rem;
+      color: var(--accent-dark);
+    }
+
+    .steps {
+      list-style: none;
+      counter-reset: step-counter;
+      padding: 0;
+      margin: 1rem 0 0;
+    }
+
+    .steps li {
+      counter-increment: step-counter;
+      position: relative;
+      padding-left: 2.5rem;
+      margin-bottom: 1rem;
+    }
+
+    .steps li:last-child {
+      margin-bottom: 0;
+    }
+
+    .steps li::before {
+      content: counter(step-counter);
+      position: absolute;
+      left: 0;
+      top: 0.1rem;
+      width: 1.75rem;
+      height: 1.75rem;
+      background: var(--accent);
+      color: #ffffff;
+      border-radius: 50%;
+      font-size: 0.88rem;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .verify {
+      display: block;
+      margin-top: 0.25rem;
+      font-size: 0.88rem;
+      color: var(--muted);
+    }
+
+    /* Checklist */
+    .checklist-status {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 1rem 1.25rem;
+      margin-bottom: 1.25rem;
+    }
+
+    .checklist-meta {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 0.75rem;
+      margin-bottom: 0.6rem;
+      font-weight: 600;
+      font-size: 0.95rem;
+    }
+
+    .progress-track {
+      width: 100%;
+      height: 10px;
+      background: var(--border);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      background: var(--accent);
+      transition: width 0.2s ease;
+    }
+
+    .checklist-group {
+      margin-bottom: 1.5rem;
+    }
+
+    .checklist-group h3 {
+      font-size: 1.05rem;
+      color: var(--accent-dark);
+      margin-bottom: 0.6rem;
+    }
+
+    .checklist-items {
+      list-style: none;
+      padding: 0;
+      margin: 0;
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      overflow: hidden;
+    }
+
+    .checklist-items li {
+      border-bottom: 1px solid var(--border);
+      background: #ffffff;
+    }
+
+    .checklist-items li:last-child {
+      border-bottom: none;
+    }
+
+    .check-label {
+      display: flex;
+      align-items: flex-start;
+      gap: 0.75rem;
+      padding: 0.85rem 1rem;
+      cursor: pointer;
+    }
+
+    .check-label:hover {
+      background: var(--surface);
+    }
+
+    .check-label input[type="checkbox"] {
+      width: 1.15rem;
+      height: 1.15rem;
+      margin-top: 0.2rem;
+      accent-color: var(--accent);
+      flex-shrink: 0;
+    }
+
+    .check-label input:checked + span {
+      color: var(--muted);
+      text-decoration: line-through;
+    }
+
+    /* FAQ / Accordion */
+    .faq-list details {
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      background: #ffffff;
+      margin-bottom: 0.75rem;
+      overflow: hidden;
+    }
+
+    .faq-list summary {
+      padding: 1rem 1.25rem;
+      font-weight: 600;
+      cursor: pointer;
+      list-style: none;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: var(--surface);
+    }
+
+    .faq-list summary::-webkit-details-marker {
+      display: none;
+    }
+
+    .faq-list summary::after {
+      content: "+";
+      font-size: 1.25rem;
+      font-weight: 700;
+      color: var(--accent-dark);
+      margin-left: 1rem;
+    }
+
+    .faq-list details[open] summary::after {
+      content: "−";
+    }
+
+    .faq-body {
+      padding: 1rem 1.25rem;
+      border-top: 1px solid var(--border);
+    }
+
+    .faq-body p:last-child {
+      margin-bottom: 0;
+    }
+
+    /* Footer */
+    .site-footer {
+      background: var(--surface);
+      border-top: 1px solid var(--border);
+      padding: 2rem 0;
+      font-size: 0.92rem;
+      color: var(--muted);
+    }
+
+    .footer-inner {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 1rem;
+    }
+
+    .footer-links {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.75rem 1.25rem;
+      list-style: none;
+      padding: 0;
+      margin: 0;
+    }
+
+    .footer-links a {
+      color: var(--text);
+      font-weight: 500;
+    }
+
+    /* =====================================================================
+       Print Styles (Clean PDF / Paper Handout for Volunteers)
+       ===================================================================== */
+    @media print {
+      body {
+        font-size: 11pt;
+        line-height: 1.45;
+        color: #000000;
+      }
+
+      .skip-link,
+      .hero-actions,
+      .jump-nav,
+      .filter-bar,
+      .copy-btn,
+      .print-btn,
+      #reset-checklist {
+        display: none !important;
+      }
+
+      .site-header {
+        background: none;
+        padding: 0 0 1rem;
+      }
+
+      .host-guide {
+        display: block !important;
+        box-shadow: none;
+        border: 1px solid #999999;
+        break-inside: avoid-page;
+        margin-bottom: 1.5rem;
+      }
+
+      .card,
+      .option-box,
+      .callout,
+      .faq-list details {
+        box-shadow: none;
+        break-inside: avoid;
+      }
+
+      .code-block-wrap {
+        background: #f5f5f5;
+        color: #000000;
+        border: 1px solid #999999;
+      }
+
+      .code-header {
+        background: #eaeaea;
+        color: #000000;
+      }
+
+      a {
+        color: #000000;
+        text-decoration: underline;
+      }
     }
   </style>
 </head>
 <body>
-  <header>
-    <h1>Local Community Group</h1>
-    <p>Supporting our neighborhood through local events, mutual aid, and volunteer action.</p>
-    <a class="btn" href="#get-involved">Get Involved</a>
+  <a class="skip-link" href="#main-content">Skip to main content</a>
+
+  <!-- =====================================================================
+       Header & Hero
+       ===================================================================== -->
+  <header class="site-header">
+    <div class="container">
+      <span class="badge">Community Pages · Documentation</span>
+      <h1>Plain-English Self-Hosting Guide</h1>
+      <p class="lead">
+        Publish your charity, local community group, or grassroots organisation's website online at little or no ongoing cost using <strong>GitHub Pages</strong>, <strong>Netlify</strong>, or <strong>Vercel</strong> — with no servers to manage, no invasive tracking, and no coding background required.
+      </p>
+
+      <div class="hero-actions">
+        <a class="btn btn-primary" href="#comparison">Choose a Hosting Option</a>
+        <a class="btn btn-outline" href="#checklist">Pre-Launch Checklist</a>
+      </div>
+
+      <nav class="jump-nav" aria-label="On this page">
+        <ul class="jump-nav-list">
+          <li><a href="#start">Before You Start</a></li>
+          <li><a href="#comparison">Comparison</a></li>
+          <li><a href="#github-pages">GitHub Pages</a></li>
+          <li><a href="#netlify">Netlify</a></li>
+          <li><a href="#vercel">Vercel</a></li>
+          <li><a href="#domains">Custom Domains</a></li>
+          <li><a href="#updating">Updating Your Site</a></li>
+          <li><a href="#checklist">Checklist</a></li>
+          <li><a href="#faq">Troubleshooting &amp; FAQ</a></li>
+        </ul>
+      </nav>
+    </div>
   </header>
 
-  <main>
-    <section id="about">
-      <h2>About Us</h2>
-      <p>Replace this section with a short overview of your charity or community group, who you serve, and how you started.</p>
+  <main id="main-content" class="container">
+    <!-- ===================================================================
+         1. Before You Start
+         =================================================================== -->
+    <section id="start" aria-labelledby="start-heading">
+      <h2 id="start-heading">Before You Start</h2>
+      <p>
+        If you have never put a website online before, here are the only four terms you need to know:
+      </p>
+
+      <div class="glossary-grid">
+        <div class="card">
+          <h3>Repository</h3>
+          <p>Your project's online folder on GitHub. It stores your website files and keeps a full history of every change.</p>
+        </div>
+        <div class="card">
+          <h3>Static Website</h3>
+          <p>Simple HTML and CSS files that load quickly, stay secure, and do not need a database or paid server to run.</p>
+        </div>
+        <div class="card">
+          <h3>Web Host</h3>
+          <p>The service (such as GitHub Pages, Netlify, or Vercel) that takes your files and puts them at a public web address.</p>
+        </div>
+        <div class="card">
+          <h3>Domain Name &amp; HTTPS</h3>
+          <p>Your own web address (for example <code>yourgroup.org.uk</code>) and the browser padlock that keeps visitors' connections secure.</p>
+        </div>
+      </div>
+
+      <h3>What you will need</h3>
+      <ul>
+        <li>A free <strong>GitHub account</strong> containing your copy (or fork) of the <code>community-pages</code> repository.</li>
+        <li>About <strong>10–20 minutes</strong> of uninterrupted time.</li>
+        <li>Your edited starter website file inside the <code>web/</code> folder.</li>
+      </ul>
+
+      <h3>How the repository is organised</h3>
+      <div class="code-block-wrap">
+        <div class="code-header">
+          <span>Folder structure</span>
+        </div>
+        <pre><code>community-pages/
+├── web/
+│   └── index.html          # Your public starter website
+├── mobile/                 # Planned companion mobile app starter
+├── docs/
+│   └── self-hosting.html   # This guide
+├── CONTRIBUTING.md         # How volunteers can help improve the project
+├── LICENSE                 # MIT open-source licence
+└── README.md               # Project overview</code></pre>
+      </div>
     </section>
 
-    <section id="get-involved">
-      <h2>Volunteer or Donate</h2>
-      <p>Add your local meeting times, volunteer sign-up link, or direct donation details here.</p>
+    <!-- ===================================================================
+         2. Quick Comparison Table & Interactive Filter
+         =================================================================== -->
+    <section id="comparison" aria-labelledby="comparison-heading">
+      <h2 id="comparison-heading">Quick Comparison</h2>
+      <p class="section-intro">
+        All three services below are well suited to small static community websites and offer free tiers for non-commercial or small-scale use.
+        <em>Note: Free-tier limits, features, and terms can change over time, so please check each provider's current pricing and usage page before launching.</em>
+      </p>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th scope="col">Feature</th>
+              <th scope="col">GitHub Pages</th>
+              <th scope="col">Netlify</th>
+              <th scope="col">Vercel</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <th scope="row">Best for</th>
+              <td>Groups wanting everything inside GitHub in one place.</td>
+              <td>Beginners who want drag-and-drop or easy GitHub deploys.</td>
+              <td>Groups wanting instant preview links before going live.</td>
+            </tr>
+            <tr>
+              <th scope="row">Ease of setup</th>
+              <td>Easy if using <code>docs/</code> or root; moderate for <code>web/</code>.</td>
+              <td>Very easy — fastest way to get online.</td>
+              <td>Very easy when connecting directly to GitHub.</td>
+            </tr>
+            <tr>
+              <th scope="row">Publishing <code>web/</code></th>
+              <td>Needs a small GitHub Actions workflow file (provided below).</td>
+              <td>Set <strong>Publish directory</strong> to <code>web</code> (or drag &amp; drop).</td>
+              <td>Set <strong>Root Directory</strong> to <code>web</code>.</td>
+            </tr>
+            <tr>
+              <th scope="row">Custom domain &amp; HTTPS</th>
+              <td>Yes — free automatic HTTPS padlock.</td>
+              <td>Yes — free automatic HTTPS padlock.</td>
+              <td>Yes — free automatic HTTPS padlock.</td>
+            </tr>
+            <tr>
+              <th scope="row">Updating your site</th>
+              <td>Automatic when you edit files on GitHub.</td>
+              <td>Automatic (GitHub link) or re-drag folder (Drop).</td>
+              <td>Automatic when you edit files on GitHub.</td>
+            </tr>
+            <tr>
+              <th scope="row">Typical cost</th>
+              <td>Free for public repositories (check current GitHub terms).</td>
+              <td>Free starter tier available (check current Netlify terms).</td>
+              <td>Free hobby tier available (check current Vercel terms).</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="filter-bar" role="group" aria-label="Filter hosting guides">
+        <span class="filter-label">Show guide:</span>
+        <button class="filter-pill" type="button" data-filter="all" aria-pressed="true">All Guides</button>
+        <button class="filter-pill" type="button" data-filter="github-pages" aria-pressed="false">GitHub Pages</button>
+        <button class="filter-pill" type="button" data-filter="netlify" aria-pressed="false">Netlify</button>
+        <button class="filter-pill" type="button" data-filter="vercel" aria-pressed="false">Vercel</button>
+      </div>
+    </section>
+
+    <!-- ===================================================================
+         3. GitHub Pages Walkthrough
+         =================================================================== -->
+    <section id="github-pages" class="host-guide" data-host="github-pages" aria-labelledby="gh-heading">
+      <div class="host-header">
+        <h2 id="gh-heading">Option 1: GitHub Pages</h2>
+        <span class="host-tag">All-in-one inside GitHub</span>
+      </div>
+
+      <aside class="callout callout-warn" aria-label="Important folder note for GitHub Pages">
+        <strong>Important note about the <code>web/</code> folder</strong>
+        GitHub Pages' built-in branch dropdown can only publish from <code>/</code> (the main repository root) or <code>/docs</code> — it does <em>not</em> let you choose <code>/web</code> directly. Pick either Option A (no code) or Option B (keep your files in <code>web/</code>) below.
+      </aside>
+
+      <div class="option-box">
+        <h3>Option A: Easiest (no workflow file needed)</h3>
+        <p>Move your starter <code>index.html</code> into either the repository root (<code>/</code>) or the <code>docs/</code> folder, then turn on GitHub Pages:</p>
+        <ol class="steps">
+          <li>
+            In your GitHub repository, open the <strong>Settings</strong> tab near the top right.
+            <span class="verify">Verification: You see a left-hand sidebar with sections such as General, Access, and Code and automation.</span>
+          </li>
+          <li>
+            Under <strong>Code and automation</strong>, click <strong>Pages</strong>.
+          </li>
+          <li>
+            Under <strong>Build and deployment → Source</strong>, choose <strong>Deploy from a branch</strong>.
+          </li>
+          <li>
+            Under <strong>Branch</strong>, select <strong>main</strong>, choose <strong>/ (root)</strong> or <strong>/docs</strong> (whichever holds your <code>index.html</code>), and click <strong>Save</strong>.
+            <span class="verify">Verification: After 1–2 minutes, refresh the page to see your live web address in a banner at the top.</span>
+          </li>
+        </ol>
+      </div>
+
+      <div class="option-box">
+        <h3>Option B: Keep your website files inside <code>web/</code></h3>
+        <p>Add a tiny automation file so GitHub publishes your <code>web/</code> folder automatically every time you save an edit.</p>
+        <ol class="steps">
+          <li>
+            In your repository, click <strong>Add file → Create new file</strong>.
+          </li>
+          <li>
+            In the filename box, type exactly: <code>.github/workflows/pages.yml</code>
+            <span class="verify">Verification: GitHub creates the <code>.github</code> and <code>workflows</code> folders automatically as you type each slash.</span>
+          </li>
+          <li>
+            Paste the code block below into the editor, then click <strong>Commit changes…</strong> and confirm.
+
+            <div class="code-block-wrap">
+              <div class="code-header">
+                <span>.github/workflows/pages.yml</span>
+                <button class="copy-btn" type="button" data-copy-target="gh-pages-yaml">Copy</button>
+              </div>
+              <pre><code id="gh-pages-yaml">name: Deploy Community Pages to GitHub Pages
+
+on:
+  push:
+    branches: ["main"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: "pages"
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+      - name: Configure GitHub Pages
+        uses: actions/configure-pages@v5
+      - name: Upload web folder
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: './web'
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4</code></pre>
+            </div>
+          </li>
+          <li>
+            Go to <strong>Settings → Pages</strong>. Under <strong>Source</strong>, switch the dropdown to <strong>GitHub Actions</strong>.
+            <span class="verify">Verification: Open the <strong>Actions</strong> tab at the top of your repo; once the green tick appears, your site is live.</span>
+          </li>
+        </ol>
+      </div>
+
+      <p>
+        <strong>Where to find your live address:</strong> GitHub Pages publishes to
+        <code>https://your-username.github.io/your-repo-name/</code> (and displays the exact clickable link under <strong>Settings → Pages</strong>).
+      </p>
+    </section>
+
+    <!-- ===================================================================
+         4. Netlify Walkthrough
+         =================================================================== -->
+    <section id="netlify" class="host-guide" data-host="netlify" aria-labelledby="netlify-heading">
+      <div class="host-header">
+        <h2 id="netlify-heading">Option 2: Netlify</h2>
+        <span class="host-tag">Fastest for beginners</span>
+      </div>
+
+      <div class="option-box">
+        <h3>Option A: Fastest (Drag &amp; Drop — no Git setup needed)</h3>
+        <ol class="steps">
+          <li>
+            On your computer, make sure you have a folder containing your edited <code>index.html</code> (for example, download your <code>web/</code> folder from GitHub).
+          </li>
+          <li>
+            Sign up for a free account on <strong>Netlify</strong> (<code>netlify.com</code>) and open <strong>Netlify Drop</strong> (or the manual deploy area inside your dashboard).
+          </li>
+          <li>
+            Drag the entire <code>web</code> folder from your computer straight into the upload box in your browser.
+            <span class="verify">Verification: Within seconds, Netlify creates a live web address ending in <code>.netlify.app</code> with a security padlock already active.</span>
+          </li>
+        </ol>
+        <p class="verify"><strong>Note:</strong> With Drag &amp; Drop, your site will not update automatically when you edit GitHub — you simply drag the updated folder in again whenever you make changes.</p>
+      </div>
+
+      <div class="option-box">
+        <h3>Option B: Recommended (Connect GitHub for automatic updates)</h3>
+        <ol class="steps">
+          <li>
+            Log in to Netlify and click <strong>Add new site → Import an existing project</strong>.
+          </li>
+          <li>
+            Choose <strong>Deploy with GitHub</strong>, authorise Netlify if asked, and select your <code>community-pages</code> repository.
+          </li>
+          <li>
+            On the settings screen, leave <strong>Build command</strong> completely blank, and set <strong>Publish directory</strong> to <code>web</code>.
+            <span class="verify">Verification: Double-check there are no typos or extra spaces in <code>web</code>.</span>
+          </li>
+          <li>
+            Click <strong>Deploy site</strong>.
+            <span class="verify">Verification: After roughly 30–60 seconds, Netlify displays your live link.</span>
+          </li>
+          <li>
+            <em>Optional:</em> To replace the random site name (like <code>funny-otter-123.netlify.app</code>), go to <strong>Site configuration → Change site name</strong> and pick something clearer such as <code>yourgroup.netlify.app</code>.
+          </li>
+        </ol>
+      </div>
+    </section>
+
+    <!-- ===================================================================
+         5. Vercel Walkthrough
+         =================================================================== -->
+    <section id="vercel" class="host-guide" data-host="vercel" aria-labelledby="vercel-heading">
+      <div class="host-header">
+        <h2 id="vercel-heading">Option 3: Vercel</h2>
+        <span class="host-tag">Best for preview links</span>
+      </div>
+
+      <p>
+        Vercel connects smoothly to GitHub and automatically generates a private <strong>preview link</strong> whenever a volunteer opens a proposed edit (pull request), letting your team check changes safely before the public sees them.
+      </p>
+
+      <div class="option-box">
+        <h3>Step-by-step setup</h3>
+        <ol class="steps">
+          <li>
+            Sign up or log in at <strong>Vercel</strong> (<code>vercel.com</code>) using your GitHub account.
+          </li>
+          <li>
+            From your dashboard, click <strong>Add New… → Project</strong>.
+          </li>
+          <li>
+            Find your <code>community-pages</code> repository in the list and click <strong>Import</strong>.
+          </li>
+          <li>
+            Next to <strong>Root Directory</strong>, click <strong>Edit</strong>, select the <code>web</code> folder, and click <strong>Continue</strong>.
+            <span class="verify">Verification: The Root Directory field now shows <code>web</code>.</span>
+          </li>
+          <li>
+            Leave <strong>Framework Preset</strong> as <strong>Other</strong>, leave <strong>Build Command</strong> blank, and leave <strong>Output Directory</strong> blank.
+          </li>
+          <li>
+            Click <strong>Deploy</strong>.
+            <span class="verify">Verification: Vercel publishes your site and shows a preview thumbnail plus your live <code>.vercel.app</code> address.</span>
+          </li>
+        </ol>
+      </div>
+    </section>
+
+    <!-- ===================================================================
+         6. Custom Domains & Free HTTPS
+         =================================================================== -->
+    <section id="domains" aria-labelledby="domains-heading">
+      <h2 id="domains-heading">Setting Up a Custom Domain &amp; Free HTTPS</h2>
+      <p>
+        Every host above gives you a free web address right away. When your group is ready for its own memorable address (such as <code>yourgroup.org.uk</code> or <code>yourcharity.org</code>), follow these steps:
+      </p>
+
+      <ol class="steps">
+        <li>
+          <strong>Buy a domain name separately</strong> from a domain registrar. Many UK community groups choose <code>.org.uk</code>, <code>.org</code>, or <code>.co.uk</code>. <em>Tip:</em> Some registrars and providers offer discounted or free pricing for registered charities depending on your country, so it is worth asking or checking nonprofit schemes first.
+        </li>
+        <li>
+          <strong>Add the domain in your host's settings:</strong>
+          <ul>
+            <li><strong>GitHub Pages:</strong> <em>Settings → Pages → Custom domain</em></li>
+            <li><strong>Netlify:</strong> <em>Domain management → Add a domain</em></li>
+            <li><strong>Vercel:</strong> <em>Project Settings → Domains → Add</em></li>
+          </ul>
+        </li>
+        <li>
+          <strong>Copy the DNS records</strong> shown by your host into your domain registrar's <strong>DNS settings</strong> panel.
+        </li>
+      </ol>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th scope="col">DNS Record Type</th>
+              <th scope="col">What it does (in plain English)</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <th scope="row"><code>A</code> record</th>
+              <td>Points your bare domain (for example <code>yourgroup.org.uk</code>) to your web host's IP address (a string of numbers provided by the host).</td>
+            </tr>
+            <tr>
+              <th scope="row"><code>CNAME</code> record</th>
+              <td>Points <code>www.yourgroup.org.uk</code> to your host's web address (for example <code>your-username.github.io</code> or your Netlify/Vercel address).</td>
+            </tr>
+            <tr>
+              <th scope="row"><code>TXT</code> record</th>
+              <td>Optional short line of text a host may ask you to add to prove you own the domain.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="callout">
+        <strong>How long does it take?</strong>
+        DNS updates usually start working within a few minutes, though full propagation across the internet can occasionally take up to <strong>48 hours</strong>. Your host will generally issue the free HTTPS security padlock certificate automatically shortly after your DNS resolves.
+      </div>
+    </section>
+
+    <!-- ===================================================================
+         7. Updating Your Website Later
+         =================================================================== -->
+    <section id="updating" aria-labelledby="updating-heading">
+      <h2 id="updating-heading">How to Update Your Website Later</h2>
+      <p>
+        If your host is connected to GitHub (GitHub Pages, Netlify Option B, or Vercel), you do not need any special software on your computer to change meeting times, announcements, or contact details:
+      </p>
+
+      <ol class="steps">
+        <li>
+          Open your repository on GitHub and click <code>web</code>, then click <code>index.html</code>.
+        </li>
+        <li>
+          Click the <strong>pencil icon</strong> (<em>Edit this file</em>) near the top right of the file preview.
+        </li>
+        <li>
+          Update your text carefully between the HTML tags (for example, between <code>&lt;p&gt;</code> and <code>&lt;/p&gt;</code>).
+        </li>
+        <li>
+          Click the green <strong>Commit changes…</strong> button, write a brief note (such as <em>Update autumn meeting dates</em>), and click <strong>Commit changes</strong>.
+          <span class="verify">Verification: Connected hosts typically rebuild and publish your updated page automatically within 1–2 minutes.</span>
+        </li>
+      </ol>
+
+      <p>
+        <strong>Good habit:</strong> Download a backup copy from time to time using GitHub's green <strong>&lt;&gt; Code → Download ZIP</strong> button and store it safely with your group's shared documents.
+      </p>
+    </section>
+
+    <!-- ===================================================================
+         8. Interactive Pre-Launch Checklist
+         =================================================================== -->
+    <section id="checklist" aria-labelledby="checklist-heading">
+      <h2 id="checklist-heading">Pre-Launch Checklist</h2>
+      <p class="section-intro">
+        Tick off each item before sharing your link with the public. Your progress is saved automatically in this browser so you can come back to it later.
+      </p>
+
+      <div class="checklist-status">
+        <div class="checklist-meta">
+          <span id="checklist-count" aria-live="polite">0 of 8 completed</span>
+          <button class="btn btn-outline btn-small" type="button" id="reset-checklist">Reset Checklist</button>
+        </div>
+        <div class="progress-track" role="progressbar" aria-valuemin="0" aria-valuemax="8" aria-valuenow="0" id="checklist-bar-wrap">
+          <div class="progress-fill" id="checklist-fill"></div>
+        </div>
+      </div>
+
+      <div class="checklist-group">
+        <h3>Content &amp; Contact</h3>
+        <ul class="checklist-items">
+          <li>
+            <label class="check-label">
+              <input type="checkbox" class="cp-check" data-id="chk-placeholder">
+              <span>Replaced all placeholder text (group name, meeting times, about section).</span>
+            </label>
+          </li>
+          <li>
+            <label class="check-label">
+              <input type="checkbox" class="cp-check" data-id="chk-links">
+              <span>Verified that every email, volunteer sign-up, and donation link works correctly.</span>
+            </label>
+          </li>
+        </ul>
+      </div>
+
+      <div class="checklist-group">
+        <h3>Accessibility &amp; Mobile</h3>
+        <ul class="checklist-items">
+          <li>
+            <label class="check-label">
+              <input type="checkbox" class="cp-check" data-id="chk-phone">
+              <span>Opened the live website on a phone screen to check text size and spacing.</span>
+            </label>
+          </li>
+          <li>
+            <label class="check-label">
+              <input type="checkbox" class="cp-check" data-id="chk-contrast">
+              <span>Confirmed text has readable contrast and buttons/links can be reached using the <kbd>Tab</kbd> key.</span>
+            </label>
+          </li>
+          <li>
+            <label class="check-label">
+              <input type="checkbox" class="cp-check" data-id="chk-alt">
+              <span>Added helpful <code>alt</code> text descriptions to any photos or logos you added.</span>
+            </label>
+          </li>
+        </ul>
+      </div>
+
+      <div class="checklist-group">
+        <h3>Privacy, Trust &amp; Legal</h3>
+        <ul class="checklist-items">
+          <li>
+            <label class="check-label">
+              <input type="checkbox" class="cp-check" data-id="chk-privacy">
+              <span>Added a short privacy or cookie notice if you embed external forms, maps, or donation widgets.</span>
+            </label>
+          </li>
+          <li>
+            <label class="check-label">
+              <input type="checkbox" class="cp-check" data-id="chk-charity">
+              <span>Listed your registered charity number, community status, or safeguarding contact if applicable.</span>
+            </label>
+          </li>
+          <li>
+            <label class="check-label">
+              <input type="checkbox" class="cp-check" data-id="chk-https">
+              <span>Checked that your live address starts with <code>https://</code> and shows the browser padlock.</span>
+            </label>
+          </li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- ===================================================================
+         9. Troubleshooting & FAQ
+         =================================================================== -->
+    <section id="faq" aria-labelledby="faq-heading">
+      <h2 id="faq-heading">Troubleshooting &amp; Frequently Asked Questions</h2>
+
+      <div class="faq-list">
+        <details>
+          <summary>I see a "404 — Page not found" error</summary>
+          <div class="faq-body">
+            <p>This usually means your host is looking in the wrong folder or your homepage file is not named exactly <code>index.html</code> (all lowercase).</p>
+            <p>Check that your file is named <code>index.html</code> and that your host's publish/root folder matches where it lives (<code>web</code> for Netlify/Vercel or GitHub Actions, and <code>/</code> or <code>/docs</code> for GitHub Pages' branch dropdown).</p>
+          </div>
+        </details>
+
+        <details>
+          <summary>My page looks plain with no colours or styling</summary>
+          <div class="faq-body">
+            <p>If you moved CSS into a separate file, double-check that the filename and folder path match your <code>&lt;link&gt;</code> tag exactly (capital letters matter on the web). Keeping the starter CSS directly inside <code>index.html</code> avoids this issue altogether.</p>
+          </div>
+        </details>
+
+        <details>
+          <summary>I edited my file, but I still see the old version</summary>
+          <div class="faq-body">
+            <p>First wait 1–2 minutes for the host to finish rebuilding. Then do a <strong>hard refresh</strong> in your browser (<code>Ctrl + Shift + R</code> on Windows/Linux or <code>Cmd + Shift + R</code> on Mac) to clear your cached copy.</p>
+          </div>
+        </details>
+
+        <details>
+          <summary>Which folder should I choose: root, docs, or web?</summary>
+          <div class="faq-body">
+            <p>Keeping your public site in <code>web/</code> keeps documentation (<code>docs/</code>) and future mobile files (<code>mobile/</code>) tidy and separate. Use <code>web/</code> with Netlify, Vercel, or GitHub Pages Option B. Only move files to <code>docs/</code> or the root if you specifically want GitHub Pages' simpler branch dropdown.</p>
+          </div>
+        </details>
+
+        <details>
+          <summary>Is free hosting really free for small charities?</summary>
+          <div class="faq-body">
+            <p>Yes, small static community websites typically stay comfortably within the free tiers offered by GitHub Pages, Netlify, and Vercel. Because providers occasionally update their pricing or usage rules, always review the current terms on their official website — especially if your group grows or runs commercial fundraising campaigns.</p>
+          </div>
+        </details>
+
+        <details>
+          <summary>Can more than one volunteer edit the site?</summary>
+          <div class="faq-body">
+            <p>Yes. On GitHub, go to <strong>Settings → Collaborators</strong> to invite trusted committee members using their GitHub usernames. Every edit is recorded in the commit history so you can easily undo mistakes.</p>
+          </div>
+        </details>
+
+        <details>
+          <summary>How do we add a contact form or donation button without a server?</summary>
+          <div class="faq-body">
+            <p>Because static sites have no backend server, the simplest and safest option is to link directly to your existing email address (<code>mailto:hello@yourgroup.org.uk</code>) or to trusted third-party charity/form services (such as your official donation platform). Remember to add a brief privacy note if you embed an external form.</p>
+          </div>
+        </details>
+
+        <details>
+          <summary>Can we move hosts later without losing our site?</summary>
+          <div class="faq-body">
+            <p>Yes. Your actual website lives safely in your GitHub repository. You can switch between GitHub Pages, Netlify, and Vercel at any time by connecting the same repository to the new host and updating your domain's DNS records.</p>
+          </div>
+        </details>
+      </div>
     </section>
   </main>
 
-  <footer>
-    <p>Built with Community Pages (MIT Licensed).</p>
+  <!-- =====================================================================
+       Footer
+       ===================================================================== -->
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <div>
+        <strong>Built with Community Pages (MIT Licensed).</strong>
+        <ul class="footer-links" style="margin-top: 0.4rem;">
+          <li><a href="../web/index.html">Starter Template</a></li>
+          <li><a href="../README.md">README</a></li>
+          <li><a href="../CONTRIBUTING.md">Contributing</a></li>
+          <li><a href="../LICENSE">Licence</a></li>
+        </ul>
+      </div>
+      <button class="btn btn-outline btn-small print-btn" type="button" id="print-guide">Print / Save as PDF</button>
+    </div>
   </footer>
+
+  <!-- =====================================================================
+       Minimal, Dependency-Free Vanilla JavaScript
+       ===================================================================== -->
+  <script>
+    (function () {
+      'use strict';
+
+      // 1. Copy-to-clipboard for code blocks
+      var copyButtons = document.querySelectorAll('.copy-btn');
+      copyButtons.forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          var targetId = btn.getAttribute('data-copy-target');
+          var codeEl = document.getElementById(targetId);
+          if (!codeEl) return;
+
+          var text = codeEl.textContent;
+          var originalLabel = btn.textContent;
+
+          function showCopied() {
+            btn.textContent = 'Copied!';
+            btn.classList.add('copied');
+            setTimeout(function () {
+              btn.textContent = originalLabel;
+              btn.classList.remove('copied');
+            }, 2000);
+          }
+
+          if (navigator.clipboard && navigator.clipboard.writeText) {
+            navigator.clipboard.writeText(text).then(showCopied).catch(fallbackCopy);
+          } else {
+            fallbackCopy();
+          }
+
+          function fallbackCopy() {
+            var textarea = document.createElement('textarea');
+            textarea.value = text;
+            textarea.setAttribute('readonly', '');
+            textarea.style.position = 'absolute';
+            textarea.style.left = '-9999px';
+            document.body.appendChild(textarea);
+            textarea.select();
+            try {
+              document.execCommand('copy');
+              showCopied();
+            } catch (e) {
+              btn.textContent = 'Select manually';
+            }
+            document.body.removeChild(textarea);
+          }
+        });
+      });
+
+      // 2. Interactive guide filter pills
+      var filterPills = document.querySelectorAll('.filter-pill');
+      var hostGuides = document.querySelectorAll('.host-guide');
+
+      filterPills.forEach(function (pill) {
+        pill.addEventListener('click', function () {
+          var selected = pill.getAttribute('data-filter');
+
+          filterPills.forEach(function (p) {
+            p.setAttribute('aria-pressed', p === pill ? 'true' : 'false');
+          });
+
+          hostGuides.forEach(function (guide) {
+            var host = guide.getAttribute('data-host');
+            if (selected === 'all' || selected === host) {
+              guide.removeAttribute('hidden');
+            } else {
+              guide.setAttribute('hidden', '');
+            }
+          });
+        });
+      });
+
+      // 3. Persistent pre-launch checklist with safe localStorage
+      var STORAGE_KEY = 'community-pages-self-hosting-checklist';
+      var checkboxes = document.querySelectorAll('.cp-check');
+      var countEl = document.getElementById('checklist-count');
+      var fillEl = document.getElementById('checklist-fill');
+      var barWrap = document.getElementById('checklist-bar-wrap');
+      var resetBtn = document.getElementById('reset-checklist');
+
+      function loadState() {
+        try {
+          var saved = localStorage.getItem(STORAGE_KEY);
+          return saved ? JSON.parse(saved) : {};
+        } catch (e) {
+          return {};
+        }
+      }
+
+      function saveState(state) {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        } catch (e) {
+          // Ignore storage errors (e.g. private browsing restrictions)
+        }
+      }
+
+      function updateProgress() {
+        var total = checkboxes.length;
+        var checked = 0;
+        var state = {};
+
+        checkboxes.forEach(function (cb) {
+          var id = cb.getAttribute('data-id');
+          state[id] = cb.checked;
+          if (cb.checked) checked++;
+        });
+
+        saveState(state);
+        var pct = total > 0 ? Math.round((checked / total) * 100) : 0;
+        if (countEl) countEl.textContent = checked + ' of ' + total + ' completed';
+        if (fillEl) fillEl.style.width = pct + '%';
+        if (barWrap) barWrap.setAttribute('aria-valuenow', String(checked));
+      }
+
+      var initialState = loadState();
+      checkboxes.forEach(function (cb) {
+        var id = cb.getAttribute('data-id');
+        if (initialState[id] === true) {
+          cb.checked = true;
+        }
+        cb.addEventListener('change', updateProgress);
+      });
+      updateProgress();
+
+      if (resetBtn) {
+        resetBtn.addEventListener('click', function () {
+          checkboxes.forEach(function (cb) {
+            cb.checked = false;
+          });
+          updateProgress();
+        });
+      }
+
+      // 4. Print / Save as PDF button
+      var printBtn = document.getElementById('print-guide');
+      if (printBtn) {
+        printBtn.addEventListener('click', function () {
+          window.print();
+        });
+      }
+    })();
+  </script>
 </body>
 </html>
